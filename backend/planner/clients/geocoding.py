@@ -4,6 +4,7 @@ City suggestions come from Open-Meteo's geocoder, because Nominatim's usage poli
 allow autocomplete. Nominatim resolves free text when the driver did not pick a suggestion.
 """
 
+from collections import Counter
 from dataclasses import dataclass
 
 from django.conf import settings
@@ -54,7 +55,7 @@ def suggest_cities(text: str) -> list[Place]:
     if state:
         cities = [c for c in cities if _matches_state(c.get("admin1", ""), state)]
 
-    places = [Place(_city_name(c), c["latitude"], c["longitude"]) for c in cities[:MAX_SUGGESTIONS]]
+    places = _name_places(cities)[:MAX_SUGGESTIONS]
     cache.set(key, places, CACHE_SECONDS)
     return places
 
@@ -83,6 +84,18 @@ def find_place(text: str) -> Place | None:
     place = Place(name, float(match["lat"]), float(match["lon"]))
     cache.set(key, place, CACHE_SECONDS)
     return place
+
+
+def _name_places(cities: list[dict]) -> list[Place]:
+    """Add the county where two towns in one state share a name, so a driver can tell them apart."""
+    name_counts = Counter(_city_name(city) for city in cities)
+    places = {}
+    for city in cities:
+        name = _city_name(city)
+        if name_counts[name] > 1 and city.get("admin2"):
+            name = f"{name} ({city['admin2']})"
+        places.setdefault(name, Place(name, city["latitude"], city["longitude"]))
+    return list(places.values())
 
 
 def _city_name(city: dict) -> str:
