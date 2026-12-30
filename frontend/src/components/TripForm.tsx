@@ -5,6 +5,7 @@ import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
+import { EXAMPLE_DESTINATIONS, EXAMPLE_ORIGINS } from "../lib/examples";
 import type { Interval, Place, TripRequest } from "../types";
 import { PlaceInput } from "./PlaceInput";
 
@@ -33,6 +34,7 @@ export function TripForm({ busy, errors, onSubmit }: Props) {
       <PlaceInput
         label="Origin"
         placeholder="City or address"
+        examples={EXAMPLE_ORIGINS}
         value={origin}
         error={errors.origin}
         onChange={setOrigin}
@@ -40,6 +42,7 @@ export function TripForm({ busy, errors, onSubmit }: Props) {
       <PlaceInput
         label="Destination"
         placeholder="City or address"
+        examples={EXAMPLE_DESTINATIONS}
         value={destination}
         error={errors.destination}
         onChange={setDestination}

@@ -11,15 +11,19 @@ const NOTHING_FOUND = { text: "", places: [] as Place[] };
 interface Props {
   label: string;
   placeholder: string;
+  examples: Place[];
   value: Place;
   error?: string;
   onChange: (place: Place) => void;
 }
 
-export function PlaceInput({ label, placeholder, value, error, onChange }: Props) {
+export function PlaceInput({ label, placeholder, examples, value, error, onChange }: Props) {
   const [found, setFound] = useState(NOTHING_FOUND);
   const timer = useRef<number>(undefined);
   const search = useRef<AbortController>(null);
+
+  // Before typing, and again once a place is picked, so it is quick to try another one.
+  const showExamples = !value.name || value.lat !== undefined;
 
   const stopSearch = () => {
     clearTimeout(timer.current);
@@ -60,8 +64,11 @@ export function PlaceInput({ label, placeholder, value, error, onChange }: Props
     <Autocomplete
       freeSolo
       disableClearable
-      autoHighlight
-      options={found.places}
+      openOnFocus
+      selectOnFocus
+      autoHighlight={!showExamples}
+      options={showExamples ? examples : found.places}
+      groupBy={showExamples ? () => "Examples" : undefined}
       filterOptions={(all) => all} // the server has already matched them
       getOptionLabel={(option) => (typeof option === "string" ? option : option.name)}
       getOptionKey={(option) =>
