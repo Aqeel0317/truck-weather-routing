@@ -27,6 +27,7 @@ CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
 INSTALLED_APPS = [
     "corsheaders",
     "rest_framework",
+    "drf_spectacular",
     "planner",
 ]
 
@@ -39,6 +40,11 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
+
+# Only the API page at /docs/ uses a template.
+TEMPLATES = [
+    {"BACKEND": "django.template.backends.django.DjangoTemplates", "APP_DIRS": True},
+]
 
 # Nothing is stored: every plan is computed from live data, so there is no database.
 DATABASES = {}
@@ -56,6 +62,22 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "UNAUTHENTICATED_USER": None,
     "EXCEPTION_HANDLER": "planner.exceptions.handle_api_error",
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Truck Weather Routing API",
+    "DESCRIPTION": "Compares truck routes by the weather on arrival, the load and the travel time.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "POSTPROCESSING_HOOKS": ["planner.api_docs.use_tomorrow"],
+    "SWAGGER_UI_DIST": "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5",
+    "SWAGGER_UI_SETTINGS": {
+        "tryItOutEnabled": True,
+        "defaultModelsExpandDepth": -1,
+        # A trip plan is long, and colouring it would freeze the page.
+        "syntaxHighlight": False,
+    },
 }
 
 LOGGING = {

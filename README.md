@@ -6,6 +6,8 @@ rules, and explains its recommendation in one line.
 
 **Live app:** https://trucks.brandselevates.online
 
+**Live API:** https://truck-routing.blackgrass-a69f2c29.westus3.azurecontainerapps.io/docs/
+
 ## Run it locally
 
 You need Python 3.12+ and Node 22+. No API keys are needed.
@@ -63,6 +65,8 @@ React + MUI + Leaflet                    Django REST Framework
 | `frontend/src/theme.ts` | Material UI theme |
 
 ### API
+
+The backend serves an interactive API page at `/docs/`, where both endpoints can be tried.
 
 `POST /api/routes/plan/`
 

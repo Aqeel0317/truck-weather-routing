@@ -1,9 +1,21 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from planner.clients.geocoding import Place
 from planner.trip import TripRequest
 
+PLACE_SCHEMA = {
+    "type": "object",
+    "required": ["name"],
+    "properties": {
+        "name": {"type": "string"},
+        "lat": {"type": "number"},
+        "lon": {"type": "number"},
+    },
+}
 
+
+@extend_schema_field({"oneOf": [{"type": "string"}, PLACE_SCHEMA]})
 class PlaceField(serializers.Field):
     """A place name on its own, or an object with a name and coordinates."""
 
