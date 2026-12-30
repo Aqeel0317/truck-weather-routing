@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: truck-weather-routing
+    runtime: docker
+    plan: free
+    rootDir: backend
+    healthCheckPath: /api/places/
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
