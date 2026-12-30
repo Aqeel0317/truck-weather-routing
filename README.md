@@ -4,6 +4,8 @@ A React and Django app that helps a truck driver choose the safest route. It com
 routes, checks the forecast for the hour the truck reaches each checkpoint, applies the load
 rules, and explains its recommendation in one line.
 
+**Live app:** https://trucks.brandselevates.online
+
 ## Run it locally
 
 You need Python 3.12+ and Node 22+. No API keys are needed.
@@ -169,6 +171,22 @@ for people who ask their device for reduced motion.
   2026. It is clearly labelled as sample data and never appears by itself.
 
 ## Deploy
+
+The live app runs the Docker image on **Azure Container Apps** and the frontend on **Cloudflare
+Workers**:
+
+```bash
+# Backend. Set DJANGO_SECRET_KEY, DJANGO_ALLOWED_HOSTS and CORS_ALLOWED_ORIGINS on the app.
+az acr build -r <registry> -t truck-routing:v1 backend
+az containerapp update -g <group> -n <app> --image <registry>.azurecr.io/truck-routing:v1
+
+# Frontend
+cd frontend
+VITE_API_URL=https://<backend address> npm run build
+npx wrangler deploy --name <worker> --assets dist --compatibility-date 2026-12-01
+```
+
+It also runs on free plans:
 
 **Backend on Render**: choose New, then Blueprint, and pick this repository. `render.yaml` sets up
 the Docker service. Enter your frontend address for `CORS_ALLOWED_ORIGINS`.

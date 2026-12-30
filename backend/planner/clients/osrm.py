@@ -102,7 +102,10 @@ def _road_name(step: dict) -> str:
     """Prefer the number on the sign. A road can have several, such as "US 87; I 25"."""
     numbers = [number.strip() for number in step.get("ref", "").split(";")]
     interstate = next((number for number in numbers if number.startswith("I ")), None)
-    return interstate or numbers[0] or step.get("name", "")
+    if interstate:
+        # Express lanes ("I 80 Expr") are the same road to a driver.
+        return " ".join(interstate.split()[:2])
+    return numbers[0] or step.get("name", "")
 
 
 def remove_section(route: Route, first: int, last: int) -> Route:

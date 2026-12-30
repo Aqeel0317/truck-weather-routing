@@ -86,5 +86,6 @@ class HelperTests(SimpleTestCase):
             {"name": "", "distance": 300},
             {"name": "Yellowstone Highway", "ref": "WY 59", "distance": 40_000},
             {"name": "", "ref": "I 90", "distance": 60_000},
+            {"name": "", "ref": "I 90 Expr", "distance": 50_000},
         ]
         self.assertEqual(_main_roads(steps), "I 25, WY 59, I 90")
